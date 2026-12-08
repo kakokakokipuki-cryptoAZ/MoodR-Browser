@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab</title>
+  <style>
+    :root {
+      --bg: #121316;
+      --surface: #1b1d22;
+      --surface-hover: #252830;
+      --border: #2a2d36;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #6ea8fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.9;
+    }
+
+    .clock {
+      text-align: center;
+    }
+
+    .clock-time {
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    .clock-date {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .search-form {
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background-color: #17191e;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .bookmarks-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .add-bookmark-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .add-bookmark-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .bookmarks-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .bookmark-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .bookmark-card:hover {
+      background-color: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .bookmark-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: rgba(110, 168, 254, 0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .bookmark-title {
+      font-size: 12.5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bookmark-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .bookmark-card:hover .bookmark-remove {
+      display: flex;
+    }
+
+    .bookmark-remove:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .modal-actions button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .modal-actions button.primary {
+      background: var(--accent);
+      color: #121316;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="brand">MoodR</div>
+    <div class="clock">
+      <div class="clock-time" id="clock-time">--:--</div>
+      <div class="clock-date" id="clock-date"></div>
+    </div>
+
+    <form class="search-form" id="search-form">
+      <input
+        type="text"
+        id="search-input"
+        class="search-input"
+        placeholder="Search Google..."
+        autocomplete="off"
+      />
+    </form>
+
+    <div class="bookmarks-header">
+      <span id="quick-links-title">Quick Links</span>
+      <button class="add-bookmark-btn" id="add-bookmark-btn">+ Add Link</button>
+    </div>
+
+    <div class="bookmarks-grid" id="bookmarks-grid"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <form class="modal" id="bookmark-form">
+      <h3 id="modal-title">Add Quick Link</h3>
+      <input type="text" id="bm-title" placeholder="Name (e.g. GitHub)" required />
+      <input type="text" id="bm-url" placeholder="URL (e.g. github.com)" required />
+      <div class="modal-actions">
+        <button type="button" id="cancel-modal">Cancel</button>
+        <button type="submit" class="primary" id="save-modal-btn">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'my_browser_quick_links';
+    const LANG_KEY = 'moodr_language';
+    const NEWTAB_I18N = {
+      en: {
+        title: 'New Tab',
+        searchPlaceholder: 'Search Google...',
+        quickLinks: 'Quick Links',
+        addLink: '+ Add Link',
+        modalTitle: 'Add Quick Link',
+        namePlaceholder: 'Name (e.g. GitHub)',
+        urlPlaceholder: 'URL (e.g. github.com)',
+        cancel: 'Cancel',
+        save: 'Save'
+      },
+      ja: {
+        title: '新しいタブ',
+        searchPlaceholder: 'Google で検索...',
+        quickLinks: 'クイックリンク',
+        addLink: '+ リンクを追加',
+        modalTitle: 'クイックリンクを追加',
+        namePlaceholder: '名前 (例: GitHub)',
+        urlPlaceholder: 'URL (例: github.com)',
+        cancel: 'キャンセル',
+        save: '保存'
+      }
+    };
+
+    function getActiveLang() {
+      const pref = localStorage.getItem(LANG_KEY) || 'auto';
+      if (pref === 'ja' || pref === 'en') return pref;
+      return (navigator.language || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+    }
+
+    const activeLang = getActiveLang();
+    const dict = NEWTAB_I18N[activeLang] || NEWTAB_I18N.en;
+    document.title = dict.title;
+    document.getElementById('search-input').placeholder = dict.searchPlaceholder;
+    document.getElementById('quick-links-title').textContent = dict.quickLinks;
+    document.getElementById('add-bookmark-btn').textContent = dict.addLink;
+    document.getElementById('modal-title').textContent = dict.modalTitle;
+    document.getElementById('bm-title').placeholder = dict.namePlaceholder;
+    document.getElementById('bm-url').placeholder = dict.urlPlaceholder;
+    document.getElementById('cancel-modal').textContent = dict.cancel;
+    document.getElementById('save-modal-btn').textContent = dict.save;
+
+    const DEFAULT_LINKS = [
+      { title: 'Google', url: 'https://www.google.com' },
+      { title: 'GitHub', url: 'https://github.com' },
+      { title: 'YouTube', url: 'https://www.youtube.com' },
+      { title: 'Wikipedia', url: 'https://www.wikipedia.org' }
+    ];
+
+    function updateClock() {
+      const now = new Date();
+      const locale = activeLang === 'ja' ? 'ja-JP' : undefined;
+      document.getElementById('clock-time').textContent = now.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('clock-date').textContent = now.toLocaleDateString(locale, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('search-input').value.trim();
+      if (!q) return;
+      window.location.href = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    });
+
+    function loadLinks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_LINKS;
+      } catch {
+        return DEFAULT_LINKS;
+      }
+    }
+
+    function saveLinks(links) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    }
+
+    function renderLinks() {
+      const grid = document.getElementById('bookmarks-grid');
+      const links = loadLinks();
+      grid.innerHTML = '';
+
+      links.forEach((link, index) => {
+        const card = document.createElement('a');
+        card.className = 'bookmark-card';
+        card.href = link.url;
+
+        const badge = document.createElement('div');
+        badge.className = 'bookmark-badge';
+        badge.textContent = (link.title || '?').charAt(0).toUpperCase();
+
+        const title = document.createElement('div');
+        title.className = 'bookmark-title';
+        title.textContent = link.title;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'bookmark-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.title = 'Remove';
+        removeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const updated = loadLinks().filter((_, i) => i !== index);
+          saveLinks(updated);
+          renderLinks();
+        });
+
+        card.appendChild(badge);
+        card.appendChild(title);
+        card.appendChild(removeBtn);
+        grid.appendChild(card);
+      });
+    }
+
+    const modal = document.getElementById('modal-backdrop');
+    document.getElementById('add-bookmark-btn').addEventListener('click', () => {
+      modal.classList.add('open');
+      document.getElementById('bm-title').focus();
+    });
+
+    document.getElementById('cancel-modal').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('bookmark-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('bm-title').value.trim();
+      let url = document.getElementById('bm-url').value.trim();
+      if (!title || !url) return;
+      if (!/^https?:\/\//i.test(url)) {
+        url = `https://${url}`;
+      }
+      const links = loadLinks();
+      links.push({ title, url });
+      saveLinks(links);
+      renderLinks();
+      e.target.reset();
+      modal.classList.remove('open');
+    });
+
+    renderLinks();
+  </script>
+</body>
+</html>
